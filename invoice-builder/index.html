@@ -1,28 +1,130 @@
 <!doctype html>
-<html lang="en-GB">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Invoice Builder | Amine Belmejdoub</title>
-    <link rel="stylesheet" href="styles.css?v=20261117-layout-v2">
-  </head>
-  <body>
-    <header class="app-header">
-      <div class="brand"><img src="https://raw.githubusercontent.com/Europolytech/assets/main/Black%20White%20Minimalist%20Modern%20M%20D%20Studio%20Logo%20(1).png" alt="Amine Belmejdoub logo"><div><p class="eyebrow">Self-employed UK invoice builder</p><h1>Invoice Builder</h1></div></div>
-      <div class="header-actions"><a class="preview-jump" href="#invoicePreview">View preview</a><span id="cloudState" class="cloud-state" role="status">Sign in to load history</span><button class="ghost" type="button" id="signInBtn">Sign in</button><button class="ghost" type="button" id="signOutBtn" hidden>Sign out</button><button class="ghost" type="button" id="newInvoiceBtn">New invoice</button><button type="button" id="saveInvoiceBtn">Save invoice</button><button type="button" id="printBtn">PDF / Print</button><button class="accent" type="button" id="emailBtn">Send by email</button></div>
-    </header>
-    <main class="workspace">
-      <section class="editor" aria-label="Invoice form">
-        <div class="panel compact"><div class="panel-title"><h2>Invoice Details</h2><span id="saveState">Not saved</span></div><div class="grid two"><label>Invoice number<input id="invoiceNumber" type="text" placeholder="Assigned on save" readonly aria-readonly="true" aria-describedby="invoiceNumberHint"><small id="invoiceNumberHint" class="field-hint">Automatically assigned on first save and never reused.</small></label><label>Status<select id="invoiceStatus"><option>Draft</option><option>Sent</option><option>Paid</option><option>Overdue</option></select></label><label>Issue date<input id="issueDate" type="date"></label><label>Due date<input id="dueDate" type="date"></label></div></div>
-        <div class="panel"><h2>Your Details</h2><div class="grid two"><label>Trading name<input id="sellerName" type="text" value="Amine Belmejdoub"></label><label>Email<input id="sellerEmail" type="email" placeholder="you@example.com"></label><label class="wide">Address<textarea id="sellerAddress" rows="3" placeholder="Street, city, postcode, United Kingdom"></textarea></label><label>UTR or reference<input id="sellerTaxRef" type="text" placeholder="Optional"></label><label>Payment terms<select id="paymentTerms"><option value="7">7 days</option><option value="14" selected>14 days</option><option value="30">30 days</option><option value="45">45 days</option></select></label></div></div>
-        <div class="panel"><h2>Customer</h2><div class="grid two"><label>Customer name<input id="customerName" type="text" placeholder="Client or organisation"></label><label>Customer email<input id="customerEmail" type="email" placeholder="client@example.com"></label><label class="wide">Customer address<textarea id="customerAddress" rows="3" placeholder="Billing address"></textarea></label></div></div>
-        <div class="panel"><div class="panel-title"><h2>Work Items</h2><button class="ghost" type="button" id="addLineBtn">Add item</button></div><div class="line-editor" id="lineEditor"></div></div>
-        <div class="panel"><h2>Payment</h2><div class="grid two"><label>VAT rate<select id="vatRate"><option value="0" selected>No VAT</option><option value="0.05">5%</option><option value="0.20">20%</option></select></label><label>Currency<select id="currency"><option value="GBP" selected>GBP</option><option value="EUR">EUR</option><option value="USD">USD</option><option value="CAD">CAD</option></select></label><label>Bank name<input id="bankName" type="text" placeholder="Bank name"></label><label>Account name<input id="accountName" type="text" placeholder="Account holder"></label><label>Sort code<input id="sortCode" type="text" placeholder="00-00-00"></label><label>Account number<input id="accountNumber" type="text" placeholder="00000000"></label><label class="wide">Notes<textarea id="notes" rows="3" placeholder="Thank you for your business."></textarea></label></div></div>
-        <div class="panel"><div class="panel-title"><h2>Payment transactions</h2><span id="paymentBalance">Balance due: —</span></div><div class="grid two"><label>Amount received<input type="number" id="paymentAmount" min="0.01" step="0.01" placeholder="0.00"></label><label>Payment date<input type="date" id="paymentDate"></label><label>Method<select id="paymentMethod"><option>Bank transfer</option><option>Cash</option><option>Card</option><option>Cheque</option><option>Other</option></select></label><label>Reference<input id="paymentReference" type="text" placeholder="Optional payment reference"></label></div><div class="register-actions action-spaced"><button type="button" id="recordPaymentBtn">Record payment</button></div><div class="table-wrap"><table id="paymentTable"><thead><tr><th>Date</th><th>Method</th><th>Reference</th><th>Amount</th></tr></thead><tbody></tbody></table></div></div><div class="panel"><div class="panel-title"><h2>Register</h2><span id="registerCount">0 invoices</span></div><label class="register-search">Search saved invoices<input id="registerSearch" type="search" placeholder="Number, customer or status"></label><div class="register-actions"><button class="ghost" type="button" id="reloadHistoryBtn">Reload cloud history</button><button class="ghost" type="button" id="exportCsvBtn">Export CSV</button><button class="ghost" type="button" id="exportExcelBtn">Export Excel</button><button class="ghost" type="button" id="downloadJsonBtn">Backup JSON</button></div><div class="table-wrap"><table id="registerTable"><thead><tr><th>Invoice</th><th>Customer</th><th>Issue date</th><th>Due date</th><th>Status</th><th>Total</th><th>Paid</th><th>Balance</th><th>Open</th></tr></thead><tbody></tbody></table></div></div>
-        <details class="panel sync-panel"><summary>Cloud storage & migration</summary><p>Sign in to access your private invoice and payment history.</p><div class="register-actions"><button class="ghost" type="button" id="importLocalBtn">Import this browser's old invoices</button></div><p id="syncStatus" role="status">Sign in to load your personal invoice history.</p></details>
-      </section>
-      <aside class="preview-shell" aria-label="Invoice preview"><article class="invoice" id="invoicePreview"><section class="invoice-head"><img src="https://raw.githubusercontent.com/Europolytech/assets/main/Black%20White%20Minimalist%20Modern%20M%20D%20Studio%20Logo%20(1).png" alt="Amine Belmejdoub logo"><div><p>Invoice</p><h2 id="previewNumber">AB-2026-0001</h2><span id="previewStatus">Draft</span></div></section><section class="invoice-meta"><div><h3>From</h3><p id="previewSeller"></p></div><div><h3>Bill To</h3><p id="previewCustomer"></p></div><div><h3>Dates</h3><p id="previewDates"></p></div></section><table class="invoice-lines"><thead><tr><th>Description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody id="previewLines"></tbody></table><section class="invoice-bottom"><div><h3>Payment Details</h3><p id="previewPayment"></p><h3>Notes</h3><p id="previewNotes"></p></div><div class="totals"><div><span>Subtotal</span><strong id="subtotal">0.00</strong></div><div><span>VAT</span><strong id="vatTotal">0.00</strong></div><div class="grand"><span>Total</span><strong id="grandTotal">0.00</strong></div></div></section><footer class="invoice-footer" aria-label="Invoice contact information"><p class="footer-address">119 Clapham High Street. London SW4 6TB.</p><p class="footer-contacts"><span>Email: <a href="mailto:amine.bq@graphic-designer.com">amine.bq@graphic-designer.com</a></span><span>Phone: <a href="tel:+447878381180">+447878381180</a> / <a href="tel:+15305019877">+15305019877</a></span></p></footer></article></aside>
-    </main>
-    <script type="module" src="invoice-neon.js?v=1"></script>
-  <dialog id="accountDialog" style="max-width:min(360px,90vw);border:0;border-radius:16px;padding:24px;color:#14334a"><button type="button" id="closeAccount" class="ghost" style="float:right">Close</button><h2>Invoice sign-in</h2><form id="loginForm"><label>Email<input type="email" id="loginEmail" autocomplete="username" required></label><label>Password<input type="password" id="loginPassword" autocomplete="current-password" required></label><button type="submit">Sign in</button><button id="requestReset" type="button" class="ghost" style="margin-top:12px">Set or reset password</button></form><form id="passwordForm" hidden><label>New password<input type="password" id="newPassword" minlength="12" maxlength="128" autocomplete="new-password" required></label><button id="savePassword" type="submit" class="btn primary">Save password</button></form><p role="status" id="authMessage"></p></dialog></body>
-</html>
+<html lang="en-GB"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>Invoice Builder | Sign in</title>
+<style id="gateStyle">
+*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;min-height:100svh;background:#edf3f5;color:#142e40;font:16px/1.5 system-ui,sans-serif}
+main{width:min(420px,92vw);padding:clamp(22px,6vw,40px);background:white;border-radius:20px;box-shadow:0 12px 48px #12334d14;border-top:5px solid #006e67}
+h1{font-size:28px;letter-spacing:-.9px;margin:0 0 24px}label{display:block;font-weight:600;font-size:14px;margin:14px 0}
+input,button{width:100%;border-radius:8px;padding:12px;font:inherit;font-size:16px}input{margin-top:5px;border:1px solid #b0c1cb}
+button{border:none;background:#006e67;color:white;font-weight:600;cursor:pointer}button.ghost{color:#006e67;background:transparent}
+button:disabled{opacity:.55}p{font-size:14px;margin:8px 0 0}p:empty,[hidden]{display:none!important}
+</style></head><body><main><h1>Invoice Builder</h1>
+<form id="loginForm"><label>Email<input type="email" id="loginEmail" autocomplete="username" required></label><label>Password<input type="password" id="loginPassword" autocomplete="current-password" required></label><button type="submit">Sign in</button><button id="requestReset" type="button" class="ghost" style="margin-top:12px">Set or reset password</button></form><form id="passwordForm" hidden><label>New password<input type="password" id="newPassword" minlength="12" maxlength="128" autocomplete="new-password" required></label><button id="savePassword" type="submit" class="btn primary">Save password</button></form><p role="status" id="authMessage"></p>
+<button hidden id="exit" class="ghost">Sign out</button></main>
+<script type="module">
+import {createClient} from './neon-client-v09.mjs';
+const $ = id => document.getElementById(id);
+const cloud = createClient({auth:{url:'https://ep-proud-hill-bg0yhvtf.neonauth.c-9.eu-central-1.aws.neon.tech/neondb/auth'},dataApi:{url:'https://ep-proud-hill-bg0yhvtf.apirest.c-9.eu-central-1.aws.neon.tech/neondb/rest/v1'}});
+const message = $('authMessage');
+const form = $('loginForm');
+const exit = $('exit');
+const channel = new BroadcastChannel('private-invoice-session');
+let unlocked = false;
+channel.onmessage = () => { if(unlocked) location.replace(location.pathname); };
+async function logout(){
+  document.body.replaceChildren();
+  try { await cloud.auth.signOut(); } finally {
+    channel.postMessage('logout');
+    location.replace(location.pathname+'?signedout=1');
+  }
+}
+exit.onclick = logout;
+function bindRecovery(auth) {
+  const email = $('loginEmail');
+  const message = $('authMessage');
+  const reset = $('requestReset');
+  reset.onclick = async () => {
+    if (!email.reportValidity()) return;
+    reset.disabled = true;
+    try {
+      const result = await auth.requestPasswordReset({
+        email: email.value.trim(),
+        redirectTo: location.origin + location.pathname
+      });
+      if (result.error) throw result.error;
+      message.textContent = 'Check your email for a password setup link.';
+    } catch (error) {
+      message.textContent = error.message || 'Unable to request a reset. Please retry.';
+    } finally { reset.disabled = false; }
+  };
+  const query = new URLSearchParams(location.search);
+  const token = query.get('token');
+  if (query.get('error') === 'INVALID_TOKEN') message.textContent = 'The link expired. Request a new one.';
+  if (!token) return;
+  history.replaceState(null, '', location.pathname);
+  $('loginForm').hidden = true;
+  $('passwordForm').hidden = false;
+  $('passwordForm').onsubmit = async event => {
+    event.preventDefault();
+    const button = $('savePassword');
+    button.disabled = true;
+    try {
+      const result = await auth.resetPassword({ token, newPassword: $('newPassword').value });
+      if (result.error) throw result.error;
+      $('passwordForm').reset();
+      $('passwordForm').hidden = true;
+      $('loginForm').hidden = false;
+      message.textContent = 'Password saved. Sign in with your new password.';
+    } catch (error) {
+      message.textContent = error.message || 'Request another link and try again.';
+      $('loginForm').hidden = false;
+    } finally { button.disabled = false; }
+  };
+}
+async function unlock(session){
+  exit.hidden = false;
+  message.textContent = 'Checking access…';
+  const {data,error} = await cloud.from('invoice_interface').select('bundle').eq('id',1).single();
+  if(error || !data?.bundle) throw Error('Access unavailable. Please sign in again.');
+  const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(data.bundle));
+  const hash = Array.from(new Uint8Array(digest), b=>b.toString(16).padStart(2,'0')).join('');
+  if(hash !== 'e9326db837fa70c1e7fef8316ff9f1f24d736538eda790e4b91ac4a1636bb0b3') throw Error('Please refresh to load the latest version.');
+  const app = JSON.parse(data.bundle);
+  const url = URL.createObjectURL(new Blob([app.js],{type:'text/javascript'}));
+  try {
+    const {mount} = await import(url);
+    unlocked = true;
+    document.title = 'Invoice Builder';
+    $('gateStyle').textContent = app.css;
+    document.body.innerHTML = app.html;
+    await mount(cloud,session,logout);
+  } finally { URL.revokeObjectURL(url); }
+}
+async function checkSession(){
+  if(!unlocked) return;
+  try {
+    const result = await cloud.auth.getSession({query:{disableCookieCache:true}});
+    if(result.data?.user && !result.error) return;
+  } catch {}
+  document.body.replaceChildren();
+  location.replace(location.pathname+'?signedout=1');
+}
+window.addEventListener('pagehide',()=>{if(unlocked) document.body.replaceChildren()});
+window.addEventListener('pageshow',e=>{if(e.persisted) location.reload()});
+window.addEventListener('focus',checkSession);
+setInterval(checkSession,60000);
+bindRecovery(cloud.auth);
+form.onsubmit = async event=>{
+  event.preventDefault();
+  const button = form.querySelector('[type=submit]');
+  button.disabled = true;
+  message.textContent = 'Signing in…';
+  try {
+    const result = await cloud.auth.signIn.email({email:$('loginEmail').value.trim(),password:$('loginPassword').value});
+    if(result.error || !result.data?.user) throw Error('Sign-in failed. Check your email and password.');
+    history.replaceState(null,'',location.pathname);
+    await unlock(result.data);
+  } catch(error){ message.textContent=error.message; }
+  finally {button.disabled=false;form.reset();}
+};
+if(!location.search && !form.hidden){
+  form.inert = true;
+  try {
+    const session = await cloud.auth.getSession();
+    if(session.data?.user) await unlock(session.data);
+  } catch(error){ message.textContent=error.message; }
+  finally {form.inert=false;}
+}
+</script></body></html>
