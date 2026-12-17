@@ -73,11 +73,40 @@ function bindRecovery(auth) {
     } finally { button.disabled = false; }
   };
 }
+const dataUrl = 'https://ep-proud-hill-bg0yhvtf.apirest.c-9.eu-central-1.aws.neon.tech/neondb/rest/v1';
+async function freshToken(){
+  const response = await fetch('https://ep-proud-hill-bg0yhvtf.neonauth.c-9.eu-central-1.aws.neon.tech/neondb/auth/token',{credentials:'include',cache:'no-store'}).catch(()=>null);
+  if(response?.ok){
+    const jwt = await response.json().catch(()=>null);
+    if(jwt?.token) return jwt.token;
+  }
+  const session = await cloud.auth.getSession();
+  const token = session.data?.session?.token;
+  if(token?.split('.').length===3) return token;
+  throw Error('Unable to refresh your session. Sign out and sign in again.');
+}
+const refreshedClient = createClient({dataApi:{url:dataUrl,getToken:freshToken}});
+async function readWorkspace(){
+  const first = await cloud.from('invoice_interface').select('bundle').eq('id',1);
+  if(first.data?.[0]?.bundle) return {bundle:first.data[0].bundle,client:cloud};
+  const token = await freshToken();
+  const response = await fetch(dataUrl+'/rpc/load_invoice_interface',{
+    method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',Accept:'application/json'},
+    body:'{}',cache:'no-store'
+  });
+  const result = await response.json().catch(()=>null);
+  if(response.ok && typeof result==='string' && result) return {bundle:result,client:refreshedClient};
+  const retry = await refreshedClient.from('invoice_interface').select('bundle').eq('id',1);
+  if(retry.data?.[0]?.bundle) return {bundle:retry.data[0].bundle,client:refreshedClient};
+  const status = retry.status || response.status;
+  if(status===401) throw Error('Your session expired. Sign out and sign in again.');
+  if(status===403 || (retry.data && !retry.data.length)) throw Error('This account does not have access to Invoice Builder.');
+  throw Error('Unable to load invoices. Please retry. Reference '+(retry.error?.code || status));
+}
 async function unlock(session){
   exit.hidden = false;
   message.textContent = 'Checking access…';
-  const {data,error} = await cloud.from('invoice_interface').select('bundle').eq('id',1).single();
-  if(error || !data?.bundle) throw Error('Access unavailable. Please sign in again.');
+  const data = await readWorkspace();
   const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(data.bundle));
   const hash = Array.from(new Uint8Array(digest), b=>b.toString(16).padStart(2,'0')).join('');
   if(hash !== 'e9326db837fa70c1e7fef8316ff9f1f24d736538eda790e4b91ac4a1636bb0b3') throw Error('Please refresh to load the latest version.');
@@ -89,7 +118,7 @@ async function unlock(session){
     document.title = 'Invoice Builder';
     $('gateStyle').textContent = app.css;
     document.body.innerHTML = app.html;
-    await mount(cloud,session,logout);
+    await mount(data.client,session,logout);
   } finally { URL.revokeObjectURL(url); }
 }
 async function checkSession(){
@@ -119,7 +148,7 @@ form.onsubmit = async event=>{
   } catch(error){ message.textContent=error.message; }
   finally {button.disabled=false;form.reset();}
 };
-if(!location.search && !form.hidden){
+if(!new URLSearchParams(location.search).has("signedout") && !form.hidden){
   form.inert = true;
   try {
     const session = await cloud.auth.getSession();
